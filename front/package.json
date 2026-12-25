@@ -8,7 +8,8 @@
     "check": "npm run server -- --check && npm run build"
   },
   "dependencies": {
-    "@eugene-erg/sync": "https://github.com/EugeneErg/sync-js/releases/download/v0.4.3/sync.tgz"
+    "@eugene-erg/sync": "https://github.com/EugeneErg/sync-js/releases/download/v0.6.0/sync.tgz",
+    "centrifuge": "^5.8.0"
   },
   "devDependencies": {
     "typescript": "^7.1.2",

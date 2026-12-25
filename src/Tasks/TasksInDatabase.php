@@ -65,14 +65,18 @@ final readonly class TasksInDatabase implements Tasks
     }
 
     #[Override]
-    public function forgetFinished(DateTimeImmutable $before): int
+    public function forgetFinished(DateTimeImmutable $before): array
     {
         $tasks = $this->table->tasks;
+        $old = static fn(): Rows => (new Rows())->from($tasks)->where($tasks->getDateTime('finished_at')->lessOrEquals($before));
 
-        return $this->database->execute((new Rows())
-            ->from($tasks)
-            ->where($tasks->getDateTime('finished_at')->lessOrEquals($before))
-            ->delete($tasks));
+        return $this->database->transaction(function () use ($tasks, $old): array {
+            $rows = $old()->groupBy($tasks->owner);
+            $counts = $this->database->fetchAll($rows->select(['owner' => $tasks->owner, 'count' => $rows->count()]), class: Forgotten::class);
+            $this->database->execute($old()->delete($tasks));
+
+            return $counts;
+        });
     }
 
     /** @return list<Task> made by the names of its constructor */

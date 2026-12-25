@@ -24,6 +24,6 @@ interface Tasks
     /** @return bool whether the user has such a task */
     public function finish(string $owner, int $id): bool;
 
-    /** @return int how many were forgotten */
-    public function forgetFinished(DateTimeImmutable $before): int;
+    /** @return list<Forgotten> whose tasks were forgotten, and how many */
+    public function forgetFinished(DateTimeImmutable $before): array;
 }

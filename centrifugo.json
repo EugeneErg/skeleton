@@ -1,0 +1,19 @@
+{
+  "client": {
+    "allow_anonymous_connect_without_token": true,
+    "allowed_origins": ["http://localhost:*", "http://127.0.0.1:*"],
+    "channel_limit": 1000
+  },
+  "channel": {
+    "namespaces": [
+      {
+        "name": "sync",
+        "allow_subscribe_for_client": true,
+        "allow_subscribe_for_anonymous": true,
+        "history_size": 10,
+        "history_ttl": "300s",
+        "force_recovery": true
+      }
+    ]
+  }
+}
