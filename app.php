@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\SignIn\CodeModule;
 use App\Site\SiteModule;
 use App\Tasks\TasksModule;
 use EugeneErg\Framework\App;
@@ -9,6 +10,7 @@ use EugeneErg\Framework\Cors\CorsModule;
 use EugeneErg\Framework\Database\DatabaseModule;
 use EugeneErg\Framework\Http\WebModule;
 use EugeneErg\Framework\Jobs\JobsModule;
+use EugeneErg\Framework\SignIn\SignInModule;
 use EugeneErg\Framework\Sync\SyncModule;
 
 return new App(
@@ -18,7 +20,9 @@ return new App(
     new CorsModule(),
     new SyncModule(),
     new JobsModule(),
+    new SignInModule(),
     // your own
     new SiteModule(),
+    new CodeModule(),
     new TasksModule(),
 );

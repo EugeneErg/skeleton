@@ -16,6 +16,7 @@ final readonly class TaskTable
     {
         $this->tasks = new Table('tasks', columns: [
             'id' => Column::bigInt()->identity()->primaryKey(),
+            'owner' => Column::varchar(64),
             'revision' => Column::integer(),
             'title' => Column::varchar(200),
             'finished_at' => Column::dateTime(timeZone: true)->nullable(),

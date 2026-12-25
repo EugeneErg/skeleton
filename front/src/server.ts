@@ -16,7 +16,7 @@ export interface Server {
     };
   };
   reads: {
-    /** All the tasks, the old ones first. */
+    /** The tasks of the user, the old ones first. */
     tasks: {
       returns: 'task';
       list: true;

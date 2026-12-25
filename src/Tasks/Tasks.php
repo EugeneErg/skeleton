@@ -8,20 +8,21 @@ use DateTimeImmutable;
 
 interface Tasks
 {
-    /** @return list<Task> in the order they were added, after one and up to another */
-    public function take(int $limit, ?int $after = null, ?int $until = null): array;
+    /** @return list<Task> of this user, in the order they were added, after one and up to another */
+    public function take(string $owner, int $limit, ?int $after = null, ?int $until = null): array;
 
     /**
      * @param list<int> $ids
      *
-     * @return list<Task>
+     * @return list<Task> those of them that are of this user
      */
-    public function some(array $ids): array;
+    public function some(string $owner, array $ids): array;
 
     /** @return int the id of the new one */
-    public function add(string $title): int;
+    public function add(string $owner, string $title): int;
 
-    public function finish(int $id): void;
+    /** @return bool whether the user has such a task */
+    public function finish(string $owner, int $id): bool;
 
     /** @return int how many were forgotten */
     public function forgetFinished(DateTimeImmutable $before): int;

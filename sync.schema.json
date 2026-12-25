@@ -31,7 +31,7 @@
     },
     "reads": {
         "tasks": {
-            "description": "All the tasks, the old ones first.",
+            "description": "The tasks of the user, the old ones first.",
             "returns": "task",
             "list": true,
             "paged": true

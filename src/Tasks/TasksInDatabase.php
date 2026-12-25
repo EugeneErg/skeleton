@@ -17,10 +17,10 @@ final readonly class TasksInDatabase implements Tasks
     public function __construct(private Connection $database, private TaskTable $table, private ClockInterface $clock) {}
 
     #[Override]
-    public function take(int $limit, ?int $after = null, ?int $until = null): array
+    public function take(string $owner, int $limit, ?int $after = null, ?int $until = null): array
     {
         $tasks = $this->table->tasks;
-        $rows = (new Rows(limit: $limit))->from($tasks)->orderBy($tasks->id);
+        $rows = (new Rows(limit: $limit))->from($tasks)->where($tasks->owner->equals($owner))->orderBy($tasks->id);
 
         if ($after !== null) {
             $rows->where($tasks->getInteger('id')->greater($after));
@@ -34,29 +34,34 @@ final readonly class TasksInDatabase implements Tasks
     }
 
     #[Override]
-    public function some(array $ids): array
+    public function some(string $owner, array $ids): array
     {
-        return $this->all((new Rows())->from($this->table->tasks)->where($this->table->tasks->id->in(...$ids)));
+        $tasks = $this->table->tasks;
+
+        return $this->all((new Rows())->from($tasks)->where($tasks->owner->equals($owner))->where($tasks->id->in(...$ids)));
     }
 
     #[Override]
-    public function add(string $title): int
+    public function add(string $owner, string $title): int
     {
-        $new = (new Rows())->insert($this->table->tasks, ['revision' => 1, 'title' => $title, 'finished_at' => null]);
+        $new = (new Rows())->insert($this->table->tasks, ['owner' => $owner, 'revision' => 1, 'title' => $title, 'finished_at' => null]);
         $added = $this->database->fetchOne($new->select($this->columns()), class: Task::class);
 
         return $added->id ?? throw new LogicException('The database has not told what it has added.');
     }
 
     #[Override]
-    public function finish(int $id): void
+    public function finish(string $owner, int $id): bool
     {
         $tasks = $this->table->tasks;
         $this->database->execute((new Rows())
             ->from($tasks)
+            ->where($tasks->owner->equals($owner))
             ->where($tasks->id->equals($id))
             ->where($tasks->finished_at->isNull())
             ->update($tasks, ['revision' => $tasks->getInteger('revision')->plus(1), 'finished_at' => $this->clock->now()]));
+
+        return $this->some($owner, [$id]) !== [];
     }
 
     #[Override]

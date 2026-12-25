@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -27,6 +28,8 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, intl, pdo_pgsql
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # Composer downloads from GitHub, which lets those it knows have more
 
       - run: composer install --no-interaction --no-progress
 

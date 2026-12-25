@@ -17,7 +17,8 @@ PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same fo
 | | |
 |---|---|
 | `app.php` | the list of the modules, the only place where the application is put together |
-| `src/Site` | what is of the whole site: who asks, how the input is checked, `/health` |
+| `src/Site` | what is of the whole site: how the input is checked, `/health` |
+| `src/SignIn` | signing in by a code, see [below](#signing-in) |
 | `src/Tasks` | the example, see below |
 | `public/index.php`, `console` | the two entries; there is nothing to change in them |
 | `front` | a page that uses all this, see [below](#the-front) |
@@ -26,7 +27,7 @@ PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same fo
 
 ## The example
 
-`src/Tasks` is a list of things to do. It shows what a module may give:
+`src/Tasks` is a list of things to do, everyone has his own. It shows what a module may give:
 
 | | |
 |---|---|
@@ -52,26 +53,40 @@ npm install
 npm run dev         # http://localhost:5173
 ```
 
-Stop `composer serve`, add a task and reload the page: the list is here, and the task waits in it. Start the server again, and it is sent.
+Sign in with any address: the code is in the terminal of `composer serve`. Then stop the server, add a task and reload the page: the list is here, and the task waits in it. Start the server again, and it is sent.
 
 | | |
 |---|---|
 | `src/client.ts` | the connection to the server, and what is shown before it has answered |
-| `src/main.ts` | the page |
+| `src/tasks.ts`, `src/sign-in.ts` | the list, and the two forms |
+| `src/entrance.ts` | who has signed in on this device |
+| `src/main.ts` | puts them together, and signs out |
 | `src/server.ts` | what the server has, made of `sync.schema.json` by `npm run server`; do it after `php console sync:schema` |
 
-`npm run build` makes `dist`, plain files. The simplest is to give them and `/sync/` by one site; for two of them name the first in `CORS_ORIGINS`, and the second as `url` in `src/client.ts`. The back knows nothing of this folder: put another front there, or none.
+`npm run build` makes `dist`, plain files. The simplest is to give them, `/sync/`, `/sign-in` and `/sign-out` by one site; for two of them name the first in `CORS_ORIGINS`, and the second as `url` in `src/client.ts`. The back knows nothing of this folder: put another front there, or none.
+
+## Signing in
+
+A code is sent to an address, and whoever enters it is let in; a new address is a new user. There is no password, and no table of users: only who owns which address, kept by the framework. When you need names, make a table of yours, and a row in `src/SignIn/LetIn.php`.
+
+| | |
+|---|---|
+| `POST /sign-in/code` | sends a code to `email`, answers by its `id` |
+| `POST /sign-in` | takes the `id` and the `code`, answers by the `user` and his `token` |
+| `POST /sign-out` | ends the session of the token |
+
+The front sends the token as `Authorization: Bearer …`. A token in `localStorage` is read by any script of the page, so let no strange ones in; [a cookie](https://eugeneerg.github.io/docs/framework/sign-in#a-header-or-a-cookie) is not. The other ways to sign in, by Google or a password, end in the same place: [Signing in](https://eugeneerg.github.io/docs/framework/sign-in).
 
 ## Before it is a real site
 
-**Anybody may do anything here**: `src/Site/Everybody.php` makes one user of all who come. For real users put `SignInModule` into `app.php`, remove that class with its two lines in `SiteModule`, and [write how they sign in](https://github.com/EugeneErg/framework#signing-in).
+**`CODES_BY=log` writes the codes to the log**, so that you need no mail while you make the site. On a real one say `CODES_BY=mail`: that is `mail()` of PHP, in `src/SignIn/CodesByMail.php`. Put a service of letters there, when you have one.
 
 On the server:
 
 - `composer install --no-dev --optimize-autoloader`, then `php console check --settings` and `php console migrate`;
 - the web server gives `public/` and sends the rest to `public/index.php`;
 - `php console jobs:work` runs all the time under systemd or supervisor, or `php console jobs:work --once --seconds=50` every minute by cron;
-- `php console sync:forget` every day.
+- `php console sync:forget` and `php console sign-in:forget` every day.
 
 ## The checks
 
