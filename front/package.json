@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "server": "sync-types ../sync.schema.json src/server.ts --name Server",
+    "check": "npm run server -- --check && npm run build"
+  },
+  "dependencies": {
+    "@eugene-erg/sync": "https://github.com/EugeneErg/sync-js/releases/download/v0.4.3/sync.tgz"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

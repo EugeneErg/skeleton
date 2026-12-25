@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tasks</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <main>
+    <h1>Tasks</h1>
+    <form id="new">
+      <input name="title" placeholder="What is to be done" aria-label="What is to be done" maxlength="200" required autocomplete="off">
+      <button>Add</button>
+    </form>
+    <p id="told" role="status"></p>
+    <ul id="refused" role="alert"></ul>
+    <ul id="tasks"></ul>
+    <button id="more" hidden>More</button>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

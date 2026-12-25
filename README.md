@@ -20,6 +20,7 @@ PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same fo
 | `src/Site` | what is of the whole site: who asks, how the input is checked, `/health` |
 | `src/Tasks` | the example, see below |
 | `public/index.php`, `console` | the two entries; there is nothing to change in them |
+| `front` | a page that uses all this, see [below](#the-front) |
 | `.env` | the settings of this computer. On a server give real variables: they win |
 | `sync.schema.json` | what the front may ask for; `php console sync:schema` writes it |
 
@@ -36,17 +37,30 @@ PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same fo
 | `ForgetTasks.php` | a command of the console, `php console tasks:forget --days=7` |
 | `ForgetOldTasks.php` | the same in the background, every night. `php console jobs:work` does the jobs |
 
-The front takes the data by [`@eugene-erg/sync`](https://github.com/EugeneErg/sync-js):
-
-```ts
-const tasks = sync.read('tasks', {}, { title: true, isDone: true });
-sync.run('addTask', { id: sync.newId('task'), title: 'Write a module' });
-```
-
 **To remove it**:
 
-1. delete `src/Tasks`, `tests/Tasks`, its two lines in `app.php`, and `DELETE FROM tasks` in `tests/ApplicationCase.php`;
+1. delete `front`, `src/Tasks`, `tests/Tasks`, its two lines in `app.php`, `DELETE FROM tasks` in `tests/ApplicationCase.php`, and the job `front` in `.github/workflows/ci.yml`;
 2. run `php console sync:schema --accept`.
+
+## The front
+
+`front` is a list of the tasks in one page: TypeScript, no framework, the data by [`@eugene-erg/sync`](https://github.com/EugeneErg/sync-js). With `composer serve` running:
+
+```bash
+cd front
+npm install
+npm run dev         # http://localhost:5173
+```
+
+Stop `composer serve`, add a task and reload the page: the list is here, and the task waits in it. Start the server again, and it is sent.
+
+| | |
+|---|---|
+| `src/client.ts` | the connection to the server, and what is shown before it has answered |
+| `src/main.ts` | the page |
+| `src/server.ts` | what the server has, made of `sync.schema.json` by `npm run server`; do it after `php console sync:schema` |
+
+`npm run build` makes `dist`, plain files. The simplest is to give them and `/sync/` by one site; for two of them name the first in `CORS_ORIGINS`, and the second as `url` in `src/client.ts`. The back knows nothing of this folder: put another front there, or none.
 
 ## Before it is a real site
 
