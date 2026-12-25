@@ -53,7 +53,7 @@
         "sort-packages": true
     },
     "scripts": {
-        "post-create-project-cmd": "@php -r \"file_exists('.env') || file_put_contents('.env', preg_replace_callback('/_(SECRET|FOLDER)=$/m', fn($name) => $name[0] . ($name[1] === 'SECRET' ? bin2hex(random_bytes(32)) : json_encode(getcwd() . '/var/files', 320)), file_get_contents('.env.example')));\"",
+        "post-create-project-cmd": "@php -r \"file_exists('.env') || file_put_contents('.env', preg_replace_callback('/_SECRET=$/m', fn() => '_SECRET=' . bin2hex(random_bytes(32)), str_replace('UPLOADS_FOLDER=', 'UPLOADS_FOLDER=' . json_encode(getcwd() . '/var/files', 320), file_get_contents('.env.example'))));\"",
         "serve": [
             "Composer\\Config::disableProcessTimeout",
             "@php -S 127.0.0.1:8000 -t public"
