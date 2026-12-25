@@ -15,6 +15,8 @@ use EugeneErg\Sync\Reading\ReadError;
 use EugeneErg\Sync\Testing\Front;
 use EugeneErg\Sync\Testing\Heard;
 use EugeneErg\Sync\Topics;
+use EugeneErg\Preparer\Sql;
+use EugeneErg\PreparerPdo\Connection;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -22,6 +24,8 @@ use Psr\Clock\ClockInterface;
  */
 final class TasksTest extends ApplicationCase
 {
+    private const string GIF = "GIF89a\x01\x00\x01\x00\x00\x00\x00;";
+
     public function testTheFrontAddsATaskAndFinishesIt(): void
     {
         $front = $this->front('anna');
@@ -77,6 +81,33 @@ final class TasksTest extends ApplicationCase
         self::assertSame([1, 0], [$heard->times(TasksTopic::of('anna')), $heard->times(TasksTopic::of('boris'))]);
     }
 
+    public function testATaskHasAPhotoThatOnlyItsOwnerSees(): void
+    {
+        $front = $this->front('anna');
+        $id = Front::newId();
+        $key = $front->run('addTask', ['id' => $id, 'title' => 'Paint it', 'photo' => $front->file(self::GIF)])->key($id);
+        $photo = $front->list('tasks', ['photo'])[0]['photo'] ?? null;
+        self::assertIsString($photo);
+
+        $shown = $this->get($photo, 'anna');
+        self::assertSame([200, 'image/gif', self::GIF], [$shown->getStatusCode(), $shown->getHeaderLine('Content-Type'), (string) $shown->getBody()]);
+        self::assertSame([404, 401], [$this->get($photo, 'boris')->getStatusCode(), $this->get($photo)->getStatusCode()]);
+
+        $front->run('finishTask', ['id' => $key]);
+        self::assertSame(['Forgotten: 1.'], $this->console('tasks:forget', '--days=0'));
+        self::assertSame(404, $this->get($photo, 'anna')->getStatusCode());
+        self::assertNotContains(basename($photo), $this->kept(), 'the file goes with the task');
+    }
+
+    public function testAPhotoIsAPicture(): void
+    {
+        $front = $this->front('anna');
+        $page = $front->file('<!DOCTYPE html><script>steal()</script>');
+
+        self::assertSame('not_a_photo', $front->refusal('addTask', ['id' => Front::newId(), 'title' => 'Paint it', 'photo' => $page])->reason);
+        self::assertSame([], $front->list('tasks', ['title']));
+    }
+
     public function testNobodyReachesTheTasksOfAnother(): void
     {
         $id = Front::newId();
@@ -99,5 +130,13 @@ final class TasksTest extends ApplicationCase
         });
 
         self::assertStringContainsString('Sign in to see your tasks.', $log);
+    }
+
+    /** @return list<string> the ids of the files that are kept */
+    private function kept(): array
+    {
+        $rows = $this->service(Connection::class)->fetchAll(Sql::statement('SELECT id FROM uploads WHERE expires_at IS NULL'));
+
+        return array_map(static fn(array $row): string => \is_string($row['id'] ?? null) ? $row['id'] : '', $rows);
     }
 }

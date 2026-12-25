@@ -26,8 +26,10 @@
     <section id="list" hidden>
       <form id="new">
         <div><input name="title" placeholder="What is to be done" aria-label="What is to be done" maxlength="200" required autocomplete="off"><button>Add</button></div>
+        <label>With a photo: <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label>
       </form>
       <p id="told" role="status"></p>
+      <p id="sending" role="status"></p>
       <ul id="refused" role="alert"></ul>
       <ul id="tasks"></ul>
       <button id="more" type="button" hidden>More</button>

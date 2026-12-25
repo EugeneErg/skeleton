@@ -20,6 +20,15 @@
                     },
                     "description": "whether it is done already"
                 },
+                "photo": {
+                    "schema": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "description": "the address of a picture of it"
+                },
                 "title": {
                     "schema": {
                         "type": "string"
@@ -50,6 +59,13 @@
                         "description": "what is to be done",
                         "minLength": 1,
                         "maxLength": 200
+                    },
+                    "photo": {
+                        "description": "a picture of it",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "type": "object",
@@ -63,6 +79,12 @@
                 "id": {
                     "newKey": "task"
                 }
+            },
+            "files": [
+                "photo"
+            ],
+            "rejects": {
+                "not_a_photo": "A browser does not show such a file."
             }
         },
         "finishTask": {

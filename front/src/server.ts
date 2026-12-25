@@ -10,6 +10,8 @@ export interface Server {
       fields: {
         /** whether it is done already */
         readonly isDone: boolean;
+        /** the address of a picture of it */
+        readonly photo: string | null;
         /** what is to be done */
         readonly title: string;
       };
@@ -23,12 +25,21 @@ export interface Server {
     };
   };
   commands: {
-    /** Adds a task to the end of the list. */
+    /**
+     * Adds a task to the end of the list.
+     * May be refused:
+     * - `not_a_photo`: A browser does not show such a file.
+     */
     addTask: {
       args: {
         readonly id: string;
         /** what is to be done */
         readonly title: string;
+        /**
+         * a picture of it
+         * A file: what `sync.file()` gives.
+         */
+        readonly photo?: string | null;
       };
     };
     /** Marks a task as done. */

@@ -2,6 +2,7 @@ import { PendingCommands } from '@eugene-erg/sync';
 import { clientOf } from './client';
 import { entrance, leave } from './entrance';
 import { element } from './page';
+import { Photos } from './photos';
 import { showSignIn } from './sign-in';
 import { showTasks } from './tasks';
 
@@ -14,7 +15,7 @@ if (entered === null) {
   const out = element('out', HTMLButtonElement);
 
   // The session is over: the list and what is not sent stay, until the same user signs in again.
-  showTasks(sync, () => showSignIn('Sign in again: your session is over.'));
+  showTasks(sync, new Photos(sync, entered), () => showSignIn('Sign in again: your session is over.'));
 
   out.hidden = false;
   out.onclick = async () => {
