@@ -8,15 +8,30 @@
 </head>
 <body>
   <main>
-    <h1>Tasks</h1>
-    <form id="new">
-      <input name="title" placeholder="What is to be done" aria-label="What is to be done" maxlength="200" required autocomplete="off">
-      <button>Add</button>
-    </form>
-    <p id="told" role="status"></p>
-    <ul id="refused" role="alert"></ul>
-    <ul id="tasks"></ul>
-    <button id="more" hidden>More</button>
+    <header>
+      <h1>Tasks</h1>
+      <button id="out" type="button" hidden>Sign out</button>
+    </header>
+    <section id="sign-in" hidden>
+      <form id="address">
+        <label for="email">Your email: a code will be sent there</label>
+        <div><input id="email" name="email" type="email" required autocomplete="email"><button>Send</button></div>
+      </form>
+      <form id="code" hidden>
+        <label for="digits">The code from the letter</label>
+        <div><input id="digits" name="code" inputmode="numeric" pattern="[0-9]{6}" title="Six digits" required autocomplete="one-time-code"><button>Sign in</button></div>
+      </form>
+      <p id="wrong" role="alert"></p>
+    </section>
+    <section id="list" hidden>
+      <form id="new">
+        <div><input name="title" placeholder="What is to be done" aria-label="What is to be done" maxlength="200" required autocomplete="off"><button>Add</button></div>
+      </form>
+      <p id="told" role="status"></p>
+      <ul id="refused" role="alert"></ul>
+      <ul id="tasks"></ul>
+      <button id="more" type="button" hidden>More</button>
+    </section>
   </main>
   <script type="module" src="/src/main.ts"></script>
 </body>

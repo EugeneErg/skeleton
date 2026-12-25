@@ -9,24 +9,24 @@ use EugeneErg\Sync\Attributes\Command;
 use EugeneErg\Sync\Attributes\Lookup;
 use EugeneErg\Sync\Attributes\Read;
 use EugeneErg\Sync\Commands\Context as CommandContext;
+use EugeneErg\Sync\Commands\Rejected;
 use EugeneErg\Sync\Reading\Context;
+use EugeneErg\Sync\Reading\Denied;
 use EugeneErg\Sync\Reading\Page;
 use EugeneErg\Sync\Reading\Slice;
 
 /** What the front may see and do. */
 final readonly class TaskSync
 {
-    /** Who has read the list reads it again when this changes. */
-    private const string TOPIC = 'tasks';
-
     public function __construct(private Tasks $tasks) {}
 
-    /** All the tasks, the old ones first. */
+    /** The tasks of the user, the old ones first. */
     #[Read('tasks', TaskView::class)]
     public function tasks(Page $page, Context $context): Slice
     {
-        $context->follow(self::TOPIC);
-        $tasks = $this->tasks->take($page->size + 1, self::cursor($page->after), self::cursor($page->until));
+        $owner = self::owner($context);
+        $context->follow(self::topic($owner));
+        $tasks = $this->tasks->take($owner, $page->size + 1, self::cursor($page->after), self::cursor($page->until));
 
         return Slice::of(array_map(TaskView::of(...), $tasks), $page, static fn(TaskView $task): string => (string) $task->id);
     }
@@ -39,25 +39,40 @@ final readonly class TaskSync
     #[Lookup(TaskView::class)]
     public function some(array $ids, Context $context): array
     {
-        $context->follow(self::TOPIC);
+        $owner = self::owner($context);
+        $context->follow(self::topic($owner));
 
-        return array_map(TaskView::of(...), $this->tasks->some($ids));
+        return array_map(TaskView::of(...), $this->tasks->some($owner, $ids));
     }
 
     /** Adds a task to the end of the list. */
     #[Command('addTask')]
     public function add(NewTask $new, CommandContext $context): void
     {
-        $context->created($new->id, $this->tasks->add($new->title));
-        $context->changed(self::TOPIC);
+        $context->created($new->id, $this->tasks->add($context->account->id, $new->title));
+        $context->changed(self::topic($context->account->id));
     }
 
     /** Marks a task as done. */
     #[Command('finishTask')]
     public function finish(FinishedTask $task, CommandContext $context): void
     {
-        $this->tasks->finish($task->id);
-        $context->changed(self::TOPIC);
+        if (!$this->tasks->finish($context->account->id, $task->id)) {
+            throw new Rejected('no_task', 'There is no such task.');
+        }
+
+        $context->changed(self::topic($context->account->id));
+    }
+
+    /** Who has read the list reads it again when this changes. */
+    private static function topic(string $owner): string
+    {
+        return "tasks of {$owner}";
+    }
+
+    private static function owner(Context $context): string
+    {
+        return $context->account->id ?? throw new Denied('Sign in to see your tasks.');
     }
 
     private static function cursor(?string $cursor): ?int
