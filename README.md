@@ -5,7 +5,7 @@ A new application on [eugene-erg/framework](https://github.com/EugeneErg/framewo
 ```bash
 composer create-project eugene-erg/skeleton shop
 cd shop
-docker compose up -d --wait     # PostgreSQL; or name your own database in .env
+docker compose up -d --wait     # PostgreSQL and Centrifugo; or name your own in .env
 php console migrate
 composer serve                  # http://127.0.0.1:8000/health answers 204
 ```
@@ -19,6 +19,7 @@ PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same fo
 | `app.php` | the list of the modules, the only place where the application is put together |
 | `src/Site` | what is of the whole site: how the input is checked, `/health` |
 | `src/SignIn` | signing in by a code, see [below](#signing-in) |
+| `src/Live` | how those who look at the data learn that it has changed, see [below](#changes-at-once) |
 | `src/Tasks` | the example, see below |
 | `public/index.php`, `console` | the two entries; there is nothing to change in them |
 | `front` | a page that uses all this, see [below](#the-front) |
@@ -37,6 +38,7 @@ PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same fo
 | `Migrations/` | its table |
 | `ForgetTasks.php` | a command of the console, `php console tasks:forget --days=7` |
 | `ForgetOldTasks.php` | the same in the background, every night. `php console jobs:work` does the jobs |
+| `OldTasks.php` | what both of them do, and how the open pages hear of it |
 
 **To remove it**:
 
@@ -65,6 +67,20 @@ Sign in with any address: the code is in the terminal of `composer serve`. Then 
 
 `npm run build` makes `dist`, plain files. The simplest is to give them, `/sync/`, `/sign-in` and `/sign-out` by one site; for two of them name the first in `CORS_ORIGINS`, and the second as `url` in `src/client.ts`. The back knows nothing of this folder: put another front there, or none.
 
+## Changes at once
+
+Open the page in two windows: what is done in one is seen in the other at once. A command names what it has changed, and the rest is done for you. Code that is not a command, such as a job, says it itself:
+
+```php
+$this->signals->changed(TasksTopic::of($owner));   // EugeneErg\Sync\Signals
+```
+
+It says only what has changed. Whoever has read that reads it again, by his own rights; the data is not in the signal. Say it after the transaction, not inside: inside one nobody is told, and the log explains why.
+
+By what the signal goes is known in two places only: `src/Live` here, and `channel` in `front/src/client.ts`. Now it is [Centrifugo](https://centrifugal.dev), by [eugene-erg/sync-centrifugo](https://github.com/EugeneErg/sync-centrifugo). For one more way, such as pushes to a phone, write a `SignalSender` and name it in `LiveModule`: each signal goes by all of them.
+
+When Centrifugo is down, nothing breaks: the log says so, and the pages ask by themselves every minute. To do without it, leave `CENTRIFUGO_URL` empty and remove `channel` from `client.ts`.
+
 ## Signing in
 
 A code is sent to an address, and whoever enters it is let in; a new address is a new user. There is no password, and no table of users: only who owns which address, kept by the framework. When you need names, make a table of yours, and a row in `src/SignIn/LetIn.php`.
@@ -85,6 +101,7 @@ On the server:
 
 - `composer install --no-dev --optimize-autoloader`, then `php console check --settings` and `php console migrate`;
 - the web server gives `public/` and sends the rest to `public/index.php`;
+- Centrifugo runs with `centrifugo.json`, where `allowed_origins` names your site, and with the same key as `CENTRIFUGO_SECRET`. The web server passes `/connection/websocket` to it, and nothing else;
 - `php console jobs:work` runs all the time under systemd or supervisor, or `php console jobs:work --once --seconds=50` every minute by cron;
 - `php console sync:forget` and `php console sign-in:forget` every day.
 

@@ -5,12 +5,18 @@ declare(strict_types=1);
 namespace App\Tests\Tasks;
 
 use App\Tasks\ForgetOld;
+use App\Tasks\OldTasks;
 use App\Tasks\Tasks;
+use App\Tasks\TasksTopic;
 use App\Tests\ApplicationCase;
 use EugeneErg\Jobs\Jobs;
 use EugeneErg\Sync\Reading\ErrorCode;
 use EugeneErg\Sync\Reading\ReadError;
+use EugeneErg\Sync\Signals;
 use EugeneErg\Sync\Testing\Front;
+use EugeneErg\Sync\Topics;
+use Psr\Clock\ClockInterface;
+use Psr\Log\NullLogger;
 
 /**
  * @internal
@@ -58,6 +64,19 @@ final class TasksTest extends ApplicationCase
 
         self::assertSame(['Jobs: 1.'], $this->console('jobs:work', '--once'));
         self::assertSame([], $tasks->take('anna', 1));
+    }
+
+    public function testWhoseTasksAreForgottenHearsOfIt(): void
+    {
+        $tasks = $this->service(Tasks::class);
+        $tasks->finish('anna', $tasks->add('anna', 'Done'));
+        $tasks->finish('anna', $tasks->add('anna', 'Done too'));
+        $tasks->add('boris', 'Not done');
+        $topics = new Topics('a secret of the test');
+        $heard = new Heard();
+
+        self::assertSame(2, (new OldTasks($tasks, new Signals($topics, new NullLogger(), $heard), $this->service(ClockInterface::class)))->forget(0));
+        self::assertSame([[$topics->hash(TasksTopic::of('anna'))]], $heard->topics);
     }
 
     public function testNobodyReachesTheTasksOfAnother(): void

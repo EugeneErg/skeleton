@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tasks\Sync;
 
 use App\Tasks\Tasks;
+use App\Tasks\TasksTopic;
 use EugeneErg\Sync\Attributes\Command;
 use EugeneErg\Sync\Attributes\Lookup;
 use EugeneErg\Sync\Attributes\Read;
@@ -25,7 +26,7 @@ final readonly class TaskSync
     public function tasks(Page $page, Context $context): Slice
     {
         $owner = self::owner($context);
-        $context->follow(self::topic($owner));
+        $context->follow(TasksTopic::of($owner));
         $tasks = $this->tasks->take($owner, $page->size + 1, self::cursor($page->after), self::cursor($page->until));
 
         return Slice::of(array_map(TaskView::of(...), $tasks), $page, static fn(TaskView $task): string => (string) $task->id);
@@ -40,7 +41,7 @@ final readonly class TaskSync
     public function some(array $ids, Context $context): array
     {
         $owner = self::owner($context);
-        $context->follow(self::topic($owner));
+        $context->follow(TasksTopic::of($owner));
 
         return array_map(TaskView::of(...), $this->tasks->some($owner, $ids));
     }
@@ -50,7 +51,7 @@ final readonly class TaskSync
     public function add(NewTask $new, CommandContext $context): void
     {
         $context->created($new->id, $this->tasks->add($context->account->id, $new->title));
-        $context->changed(self::topic($context->account->id));
+        $context->changed(TasksTopic::of($context->account->id));
     }
 
     /** Marks a task as done. */
@@ -61,13 +62,7 @@ final readonly class TaskSync
             throw new Rejected('no_task', 'There is no such task.');
         }
 
-        $context->changed(self::topic($context->account->id));
-    }
-
-    /** Who has read the list reads it again when this changes. */
-    private static function topic(string $owner): string
-    {
-        return "tasks of {$owner}";
+        $context->changed(TasksTopic::of($context->account->id));
     }
 
     private static function owner(Context $context): string

@@ -10,5 +10,14 @@ services:
       - database:/var/lib/postgresql/data
       - ./tests/database.sql:/docker-entrypoint-initdb.d/tests.sql:ro
 
+  signals:
+    image: centrifugo/centrifugo:v6
+    command: centrifugo -c /centrifugo/config.json
+    environment:
+      CENTRIFUGO_HTTP_API_KEY: ${CENTRIFUGO_SECRET:-}
+    ports: ['127.0.0.1:8001:8000']
+    volumes:
+      - ./centrifugo.json:/centrifugo/config.json:ro
+
 volumes:
   database:

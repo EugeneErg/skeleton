@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Live\LiveModule;
 use App\SignIn\CodeModule;
 use App\Site\SiteModule;
 use App\Tasks\TasksModule;
@@ -24,5 +25,6 @@ return new App(
     // your own
     new SiteModule(),
     new CodeModule(),
+    new LiveModule(),
     new TasksModule(),
 );
