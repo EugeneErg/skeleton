@@ -12,11 +12,10 @@ use App\Tests\ApplicationCase;
 use EugeneErg\Jobs\Jobs;
 use EugeneErg\Sync\Reading\ErrorCode;
 use EugeneErg\Sync\Reading\ReadError;
-use EugeneErg\Sync\Signals;
 use EugeneErg\Sync\Testing\Front;
+use EugeneErg\Sync\Testing\Heard;
 use EugeneErg\Sync\Topics;
 use Psr\Clock\ClockInterface;
-use Psr\Log\NullLogger;
 
 /**
  * @internal
@@ -72,11 +71,10 @@ final class TasksTest extends ApplicationCase
         $tasks->finish('anna', $tasks->add('anna', 'Done'));
         $tasks->finish('anna', $tasks->add('anna', 'Done too'));
         $tasks->add('boris', 'Not done');
-        $topics = new Topics('a secret of the test');
-        $heard = new Heard();
+        $heard = new Heard(new Topics('a secret of the test'));
 
-        self::assertSame(2, (new OldTasks($tasks, new Signals($topics, new NullLogger(), $heard), $this->service(ClockInterface::class)))->forget(0));
-        self::assertSame([[$topics->hash(TasksTopic::of('anna'))]], $heard->topics);
+        self::assertSame(2, (new OldTasks($tasks, $heard->signals(), $this->service(ClockInterface::class)))->forget(0));
+        self::assertSame([1, 0], [$heard->times(TasksTopic::of('anna')), $heard->times(TasksTopic::of('boris'))]);
     }
 
     public function testNobodyReachesTheTasksOfAnother(): void
