@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tasks\Sync;
+
+use EugeneErg\Assert\Attributes as A;
+use EugeneErg\Sync\Attributes\NewKey;
+
+final readonly class NewTask
+{
+    /** @param string $title what is to be done */
+    public function __construct(#[NewKey(TaskView::class)] public string $id, #[A\Length(min: 1, max: 200)] public string $title) {}
+}

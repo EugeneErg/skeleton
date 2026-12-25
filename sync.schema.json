@@ -1,0 +1,94 @@
+{
+    "protocol": 1,
+    "types": {
+        "task": {
+            "description": "Something to do.",
+            "key": {
+                "name": "id",
+                "type": "integer"
+            },
+            "version": {
+                "name": "revision",
+                "schema": {
+                    "type": "integer"
+                }
+            },
+            "fields": {
+                "isDone": {
+                    "schema": {
+                        "type": "boolean"
+                    },
+                    "description": "whether it is done already"
+                },
+                "title": {
+                    "schema": {
+                        "type": "string"
+                    },
+                    "description": "what is to be done"
+                }
+            }
+        }
+    },
+    "reads": {
+        "tasks": {
+            "description": "All the tasks, the old ones first.",
+            "returns": "task",
+            "list": true,
+            "paged": true
+        }
+    },
+    "commands": {
+        "addTask": {
+            "description": "Adds a task to the end of the list.",
+            "args": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "what is to be done",
+                        "minLength": 1,
+                        "maxLength": 200
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "title"
+                ],
+                "additionalProperties": false
+            },
+            "keys": {
+                "id": {
+                    "newKey": "task"
+                }
+            }
+        },
+        "finishTask": {
+            "description": "Marks a task as done.",
+            "args": {
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id"
+                ],
+                "additionalProperties": false
+            },
+            "keys": {
+                "id": {
+                    "keyOf": "task"
+                }
+            }
+        }
+    },
+    "limits": {
+        "page": 200,
+        "commands": 100,
+        "retentionDays": 30
+    }
+}
