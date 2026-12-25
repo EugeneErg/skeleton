@@ -1,0 +1,14 @@
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    ports: ['127.0.0.1:5432:5432']
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./tests/database.sql:/docker-entrypoint-initdb.d/tests.sql:ro
+
+volumes:
+  database:

@@ -1,0 +1,13 @@
+includes:
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/eugeneerg/preparer/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - app.php
+        - environment.php
+        - public
+        - src
+        - tests
+    tmpDir: var/phpstan

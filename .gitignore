@@ -1,0 +1,5 @@
+/.env
+/.php-cs-fixer.cache
+/.phpunit.cache/
+/var/
+/vendor/
