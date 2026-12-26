@@ -12,7 +12,6 @@ use EugeneErg\Sync\Attributes\Read;
 use EugeneErg\Sync\Commands\Context as CommandContext;
 use EugeneErg\Sync\Commands\Rejected;
 use EugeneErg\Sync\Reading\Context;
-use EugeneErg\Sync\Reading\Denied;
 use EugeneErg\Sync\Reading\Page;
 use EugeneErg\Sync\Reading\Slice;
 use EugeneErg\Uploads\SmallerCopies;
@@ -26,7 +25,7 @@ final readonly class TaskSync
     #[Read('tasks', TaskView::class)]
     public function tasks(Page $page, Context $context): Slice
     {
-        $owner = self::owner($context);
+        $owner = $context->signedIn()->id;
         $context->follow(TasksTopic::of($owner));
         $tasks = $this->tasks->take($owner, $page->size + 1, self::cursor($page->after), self::cursor($page->until));
 
@@ -41,7 +40,7 @@ final readonly class TaskSync
     #[Lookup(TaskView::class)]
     public function some(array $ids, Context $context): array
     {
-        $owner = self::owner($context);
+        $owner = $context->signedIn()->id;
         $context->follow(TasksTopic::of($owner));
 
         return array_map(TaskView::of(...), $this->tasks->some($owner, $ids));
@@ -69,11 +68,6 @@ final readonly class TaskSync
         }
 
         $context->changed(TasksTopic::of($context->account->id));
-    }
-
-    private static function owner(Context $context): string
-    {
-        return $context->account->id ?? throw new Denied('Sign in to see your tasks.');
     }
 
     private static function cursor(?string $cursor): ?int

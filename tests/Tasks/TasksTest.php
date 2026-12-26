@@ -129,7 +129,7 @@ final class TasksTest extends ApplicationCase
             }
         });
 
-        self::assertStringContainsString('Sign in to see your tasks.', $log);
+        self::assertStringContainsString('is not for guests', $log);
     }
 
     /** @return list<string> the ids of the files that are kept */
