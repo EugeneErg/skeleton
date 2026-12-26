@@ -18,7 +18,6 @@ PHP 8.3+ with `gd` and `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is th
 |---|---|
 | `app.php` | the list of the modules, the only place where the application is put together |
 | `src/Site` | what is of the whole site: how the input is checked, `/health` |
-| `src/SignIn` | signing in by a code, see [below](#signing-in) |
 | `src/Live` | how those who look at the data learn that it has changed, see [below](#changes-at-once) |
 | `src/Tasks` | the example, see below |
 | `public/index.php`, `console` | the two entries; there is nothing to change in them |
@@ -102,11 +101,11 @@ A copy is made when it is asked for first. The file itself is given to nobody: a
 
 ## Signing in
 
-A code is sent to an address, and whoever enters it is let in; a new address is a new user. There is no password, and no table of users: only who owns which address, kept by the framework. When you need names, make a table of yours, and a row in `src/SignIn/LetIn.php`.
+A code is sent to an address, and whoever enters it is let in; a new address is a new user. There is no password, and no table of users: only who owns which address, kept by the framework. It is `SignInByCodeModule` in `app.php`. When you need names, make a table of yours and tell the module of it by a class of `Users`: [how](https://eugeneerg.github.io/docs/framework/sign-in#users-of-your-own).
 
 | | |
 |---|---|
-| `POST /sign-in/code` | sends a code to `email`, answers by its `id` |
+| `POST /sign-in/code` | sends a code to the `address`, answers by its `id` |
 | `POST /sign-in` | takes the `id` and the `code`, answers by the `user` and his `token` |
 | `POST /sign-out` | ends the session of the token |
 
@@ -114,7 +113,7 @@ The front sends the token as `Authorization: Bearer …`. A token in `localStora
 
 ## Before it is a real site
 
-**`CODES_BY=log` writes the codes to the log**, so that you need no mail while you make the site. On a real one say `CODES_BY=mail`: that is `mail()` of PHP, in `src/SignIn/CodesByMail.php`. Put a service of letters there, when you have one.
+**`CODES_BY=log` writes the codes to the log**, so that you need no mail while you make the site. On a real one say `CODES_BY=mail`: that is `mail()` of PHP. For a service of letters write a `CodeSenderInterface`, and bind and share it in a module of yours.
 
 On the server:
 
