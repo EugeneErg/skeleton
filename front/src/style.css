@@ -11,5 +11,6 @@ ul { list-style: none; padding: 0; }
 #tasks li { min-height: 2.5rem; padding: .4rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
 #tasks span { flex: 1; overflow-wrap: anywhere; }
 #tasks .done span { text-decoration: line-through; opacity: .6; }
+#tasks img { width: 3rem; height: 3rem; object-fit: cover; border-radius: .4rem; }
 #wrong { color: light-dark(#a11, #f88); }
 small, #told { opacity: .7; }

@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     // The front and the back are one site for the browser, so there is no need of CORS.
     proxy: {
-      ...Object.fromEntries(['/sync', '/sign-in', '/sign-out'].map((path) => [path, back])),
+      ...Object.fromEntries(['/sync', '/files', '/photos', '/sign-in', '/sign-out'].map((path) => [path, back])),
       '/connection': { target: signals, ws: true },
     },
     fs: { allow: ['..'] },   // sync.schema.json is in the folder above

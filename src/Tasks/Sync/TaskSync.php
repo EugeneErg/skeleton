@@ -15,11 +15,13 @@ use EugeneErg\Sync\Reading\Context;
 use EugeneErg\Sync\Reading\Denied;
 use EugeneErg\Sync\Reading\Page;
 use EugeneErg\Sync\Reading\Slice;
+use EugeneErg\Uploads\FileResponses;
+use EugeneErg\Uploads\Uploads;
 
 /** What the front may see and do. */
 final readonly class TaskSync
 {
-    public function __construct(private Tasks $tasks) {}
+    public function __construct(private Tasks $tasks, private Uploads $uploads) {}
 
     /** The tasks of the user, the old ones first. */
     #[Read('tasks', TaskView::class)]
@@ -47,10 +49,15 @@ final readonly class TaskSync
     }
 
     /** Adds a task to the end of the list. */
-    #[Command('addTask')]
+    #[Command('addTask', rejects: ['not_a_photo' => 'A browser does not show such a file.'])]
     public function add(NewTask $new, CommandContext $context): void
     {
-        $context->created($new->id, $this->tasks->add($context->account->id, $new->title));
+        // what the file is, its content tells: what is said of it is not to be believed
+        if ($new->photo !== null && !\in_array($this->uploads->type($new->photo), FileResponses::IMAGES, true)) {
+            throw new Rejected('not_a_photo', 'It is no picture that a browser shows.');
+        }
+
+        $context->created($new->id, $this->tasks->add($context->account->id, $new->title, $new->photo));
         $context->changed(TasksTopic::of($context->account->id));
     }
 

@@ -20,6 +20,7 @@ final readonly class TaskTable
             'revision' => Column::integer(),
             'title' => Column::varchar(200),
             'finished_at' => Column::dateTime(timeZone: true)->nullable(),
+            'photo' => Column::varchar(32)->nullable(),
         ]);
     }
 }

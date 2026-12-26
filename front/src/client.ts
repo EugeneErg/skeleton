@@ -14,8 +14,8 @@ export function clientOf({ user, token }: Entrance): Client<Server> {
     channel: centrifugo(() => new Centrifuge(new URL('/connection/websocket', location.href.replace(/^http/, 'ws')).href)),
     // What the page shows before the server has answered, and without a connection.
     effects: {
-      addTask: (draft, { id, title }) => {
-        draft.create('task', id, { title, isDone: false });
+      addTask: (draft, { id, title, photo = null }) => {
+        draft.create('task', id, { title, isDone: false, photo });
         draft.read('tasks').append(id);
       },
       finishTask: (draft, { id }) => draft.update('task', id, { isDone: true }),

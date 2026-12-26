@@ -35,7 +35,8 @@ PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same fo
 | `TasksModule.php` | what the module consists of |
 | `Sync/` | data and commands for the front, by [sync](https://github.com/EugeneErg/sync) |
 | `Tasks.php`, `TasksInDatabase.php` | a contract, and the class that stands for it |
-| `Migrations/` | its table |
+| `Http/` | the photo of a task, an address of its own |
+| `Migrations/` | its table, and a column that was added later |
 | `ForgetTasks.php` | a command of the console, `php console tasks:forget --days=7` |
 | `ForgetOldTasks.php` | the same in the background, every night. `php console jobs:work` does the jobs |
 | `OldTasks.php` | what both of them do, and how the open pages hear of it |
@@ -61,11 +62,12 @@ Sign in with any address: the code is in the terminal of `composer serve`. Then 
 |---|---|
 | `src/client.ts` | the connection to the server, and what is shown before it has answered |
 | `src/tasks.ts`, `src/sign-in.ts` | the list, and the two forms |
+| `src/photos.ts` | shows a photo that only its owner may see, and one that is not sent yet |
 | `src/entrance.ts` | who has signed in on this device |
 | `src/main.ts` | puts them together, and signs out |
 | `src/server.ts` | what the server has, made of `sync.schema.json` by `npm run server`; do it after `php console sync:schema` |
 
-`npm run build` makes `dist`, plain files. The simplest is to give them, `/sync/`, `/sign-in` and `/sign-out` by one site; for two of them name the first in `CORS_ORIGINS`, and the second as `url` in `src/client.ts`. The back knows nothing of this folder: put another front there, or none.
+`npm run build` makes `dist`, plain files. The simplest is to give them, `/sync/`, `/files`, `/photos`, `/sign-in` and `/sign-out` by one site; for two of them name the first in `CORS_ORIGINS`, and the second as `url` in `src/client.ts`. The back knows nothing of this folder: put another front there, or none.
 
 ## Changes at once
 
@@ -80,6 +82,21 @@ It says only what has changed. Whoever has read that reads it again, by his own 
 By what the signal goes is known in two places only: `src/Live` here, and `channel` in `front/src/client.ts`. Now it is [Centrifugo](https://centrifugal.dev), by [eugene-erg/sync-centrifugo](https://github.com/EugeneErg/sync-centrifugo). For one more way, such as pushes to a phone, write a `SignalSender` and name it in `LiveModule`: each signal goes by all of them.
 
 When Centrifugo is down, nothing breaks: the log says so, and the pages ask by themselves every minute. To do without it, leave `CENTRIFUGO_URL` empty and remove `channel` from `client.ts`.
+
+## Files
+
+A task may have a photo. The front gives the command with it at once, without a connection too: the photo is on the screen, goes by pieces, and after a break goes on from where it was.
+
+```php
+#[File] public ?string $photo                                              // of the command: the id of a file that has come
+
+$this->uploads->type($new->photo);                                         // what it is by its content
+$this->uploads->keep($photo);                                              // it stays, if the transaction does
+$this->uploads->drop($photo);                                              // goes with the task
+return $this->files->give($request, $photo);                               // to show it: FileResponses
+```
+
+`UploadsModule` in `app.php` takes them at `/files` into `UPLOADS_FOLDER`; how large they may be is said there: `new UploadsModule(new Limits(size: 10 * 1024 * 1024))`. What nobody has kept in a week `php console uploads:forget` removes.
 
 ## Signing in
 
@@ -103,7 +120,8 @@ On the server:
 - the web server gives `public/` and sends the rest to `public/index.php`;
 - Centrifugo runs with `centrifugo.json`, where `allowed_origins` names your site, and with the same key as `CENTRIFUGO_SECRET`. The web server passes `/connection/websocket` to it, and nothing else;
 - `php console jobs:work` runs all the time under systemd or supervisor, or `php console jobs:work --once --seconds=50` every minute by cron;
-- `php console sync:forget` and `php console sign-in:forget` every day.
+- `UPLOADS_FOLDER` is outside of what the web server gives out, is not deleted by a new version of the site, and is in your backups;
+- `php console sync:forget`, `php console sign-in:forget` and `php console uploads:forget` every day.
 
 ## The checks
 

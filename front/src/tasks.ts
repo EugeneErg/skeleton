@@ -1,13 +1,14 @@
 import type { Client, DataOf } from '@eugene-erg/sync';
 import { button, element, written } from './page';
+import type { Photos } from './photos';
 import type { Server } from './server';
 
 /** Shows the list. `closed` is called when the server does not know the user any more. */
-export function showTasks(sync: Client<Server>, closed: () => void): void {
+export function showTasks(sync: Client<Server>, photos: Photos, closed: () => void): void {
   const form = element('new', HTMLFormElement);
   const told = element('told', HTMLElement);
   const more = element('more', HTMLButtonElement);
-  const tasks = sync.read('tasks', {}, { title: true, isDone: true }, { limit: 20 });
+  const tasks = sync.read('tasks', {}, { title: true, isDone: true, photo: true }, { limit: 20 });
 
   type Task = NonNullable<DataOf<typeof tasks>>[number];
 
@@ -25,7 +26,9 @@ export function showTasks(sync: Client<Server>, closed: () => void): void {
     }
   });
 
-  sync.queue.subscribe(({ rejected, stopped }) => {
+  sync.queue.subscribe(({ waiting, rejected, stopped }) => {
+    const { sent, size } = waiting.reduce((sum, { upload }) => ({ sent: sum.sent + (upload?.sent ?? 0), size: sum.size + (upload?.size ?? 0) }), { sent: 0, size: 0 });
+    element('sending', HTMLElement).textContent = size === 0 ? '' : `The photos are being sent: ${Math.floor(sent / size * 100)}%`;
     element('refused', HTMLElement).replaceChildren(...rejected.map(({ id, reason }) => {
       const item = document.createElement('li');
       item.append(`The server has refused: ${reason.message} `, button('Clear', () => sync.queue.dismiss(id)));
@@ -43,7 +46,9 @@ export function showTasks(sync: Client<Server>, closed: () => void): void {
     const title = written(form, 'title');
 
     if (title !== '') {
-      sync.run('addTask', { id: sync.newId('task'), title });
+      const [photo] = element('photo', HTMLInputElement).files ?? [];
+      // the task is on the screen at once, with its photo; they go when they can
+      sync.run('addTask', { id: sync.newId('task'), title, photo: photo === undefined ? null : sync.file(photo) });
       form.reset();
     }
   };
@@ -56,6 +61,12 @@ export function showTasks(sync: Client<Server>, closed: () => void): void {
     title.textContent = task.title;                       // as text: what others write is not HTML
     item.className = task.isDone ? 'done' : '';
     item.append(title);
+
+    if (task.photo !== null) {
+      const image = Object.assign(document.createElement('img'), { alt: '' });
+      void photos.address(task.photo).then((address) => { image.src = address ?? ''; image.hidden = address === null; });
+      item.prepend(image);
+    }
 
     if (task.$pending) {
       item.append(Object.assign(document.createElement('small'), { textContent: 'not sent yet' }));

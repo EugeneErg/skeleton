@@ -14,13 +14,14 @@ use EugeneErg\Sync\Attributes\Version;
 final readonly class TaskView
 {
     /**
-     * @param string $title  what is to be done
-     * @param bool   $isDone whether it is done already
+     * @param string      $title  what is to be done
+     * @param bool        $isDone whether it is done already
+     * @param null|string $photo  the address of a picture of it
      */
-    public function __construct(#[Key] public int $id, #[Version] public int $revision, public string $title, public bool $isDone) {}
+    public function __construct(#[Key] public int $id, #[Version] public int $revision, public string $title, public bool $isDone, public ?string $photo) {}
 
     public static function of(Task $task): self
     {
-        return new self($task->id, $task->revision, $task->title, $task->isDone);
+        return new self($task->id, $task->revision, $task->title, $task->isDone, $task->photo === null ? null : "/photos/{$task->photo}");
     }
 }

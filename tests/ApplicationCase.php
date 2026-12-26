@@ -17,6 +17,7 @@ use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\ServerRequest;
 use Override;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 
 /** The whole application with a real database, empty before every test. */
 abstract class ApplicationCase extends TestCase
@@ -30,7 +31,7 @@ abstract class ApplicationCase extends TestCase
         /** @var App $app */
         $app = require __DIR__ . '/../app.php';
         $this->app = $app;
-        $this->environment = new Environment(['CODE_SECRET' => str_repeat('s', 32), 'CODES_BY' => 'log', ...getenv()]);
+        $this->environment = new Environment(['UPLOADS_FOLDER' => sys_get_temp_dir() . '/app-files', 'CODE_SECRET' => str_repeat('s', 32), 'CODES_BY' => 'log', ...getenv()]);
 
         if (preg_match('/dbname=\w+_test(;|$)/D', (string) getenv('DATABASE_DSN')) !== 1) {
             throw new LogicException('The tests empty the database, so its name must end with _test: see DATABASE_DSN.');
@@ -66,9 +67,7 @@ abstract class ApplicationCase extends TestCase
     /** @param null|string $user the id of who has signed in, null for a guest */
     final protected function front(?string $user = null): Front
     {
-        $headers = $user === null ? [] : ['Authorization' => 'Bearer ' . $this->service(Sessions::class)->start($user)->token];
-
-        return new Front($this->app->http($this->environment), new Psr17Factory(), $headers);
+        return new Front($this->app->http($this->environment), new Psr17Factory(), $this->headers($user));
     }
 
     /**
@@ -108,6 +107,18 @@ abstract class ApplicationCase extends TestCase
 
     final protected function statusOf(string $address): int
     {
-        return $this->app->http($this->environment)->handle(new ServerRequest('GET', $address))->getStatusCode();
+        return $this->get($address)->getStatusCode();
+    }
+
+    /** @param null|string $user the id of who has signed in, null for a guest */
+    final protected function get(string $address, ?string $user = null): ResponseInterface
+    {
+        return $this->app->http($this->environment)->handle(new ServerRequest('GET', $address, $this->headers($user)));
+    }
+
+    /** @return array<string, string> */
+    private function headers(?string $user): array
+    {
+        return $user === null ? [] : ['Authorization' => 'Bearer ' . $this->service(Sessions::class)->start($user)->token];
     }
 }

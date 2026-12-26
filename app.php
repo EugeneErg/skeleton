@@ -13,6 +13,7 @@ use EugeneErg\Framework\Http\WebModule;
 use EugeneErg\Framework\Jobs\JobsModule;
 use EugeneErg\Framework\SignIn\SignInModule;
 use EugeneErg\Framework\Sync\SyncModule;
+use EugeneErg\Framework\Uploads\UploadsModule;
 
 return new App(
     // ready ones
@@ -22,6 +23,7 @@ return new App(
     new SyncModule(),
     new JobsModule(),
     new SignInModule(),
+    new UploadsModule(),
     // your own
     new SiteModule(),
     new CodeModule(),

@@ -18,8 +18,15 @@ interface Tasks
      */
     public function some(string $owner, array $ids): array;
 
-    /** @return int the id of the new one */
-    public function add(string $owner, string $title): int;
+    /**
+     * @param null|string $photo the id of a file; it is kept with the task, and goes with it
+     *
+     * @return int the id of the new one
+     */
+    public function add(string $owner, string $title, ?string $photo = null): int;
+
+    /** @return bool whether the photo is of a task of this user */
+    public function hasPhoto(string $owner, string $photo): bool;
 
     /** @return bool whether the user has such a task */
     public function finish(string $owner, int $id): bool;
