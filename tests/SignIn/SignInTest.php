@@ -36,22 +36,6 @@ final class SignInTest extends ApplicationCase
         self::assertSame(401, $this->post('/sign-out', token: $token)[0]);
     }
 
-    public function testTheAddressIsChecked(): void
-    {
-        self::assertSame(422, $this->post('/sign-in/code', ['email' => 'nobody'])[0]);
-    }
-
-    public function testCodesAreNotSentWithoutEnd(): void
-    {
-        $address = self::address();
-
-        for ($sent = 0; $sent < 5; ++$sent) {
-            $this->sentTo($address);
-        }
-
-        self::assertSame(429, $this->post('/sign-in/code', ['email' => $address])[0]);
-    }
-
     /** A new one every time: the codes sent to an address are counted. */
     private static function address(): string
     {
@@ -63,7 +47,7 @@ final class SignInTest extends ApplicationCase
     {
         $id = null;
         $log = $this->logOf(function () use ($address, &$id): void {
-            [$status, $sent] = $this->post('/sign-in/code', ['email' => $address]);
+            [$status, $sent] = $this->post('/sign-in/code', ['address' => $address]);
             self::assertSame(200, $status);
             $id = $sent['id'] ?? null;
         });

@@ -13,8 +13,8 @@ export function entrance(): Entrance | null {
   return kept === null ? null : JSON.parse(kept) as Entrance;
 }
 
-export async function sendCode(email: string): Promise<string> {
-  return (await ask<{ id: string }>('/sign-in/code', { email })).id;
+export async function sendCode(address: string): Promise<string> {
+  return (await ask<{ id: string }>('/sign-in/code', { address })).id;
 }
 
 export async function enter(id: string, code: string): Promise<void> {
