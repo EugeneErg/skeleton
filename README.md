@@ -10,7 +10,7 @@ php console migrate
 composer serve                  # http://127.0.0.1:8000/health answers 204
 ```
 
-PHP 8.3+ with `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same for both.
+PHP 8.3+ with `gd` and `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same for both.
 
 ## What is where
 
@@ -90,11 +90,13 @@ A task may have a photo. The front gives the command with it at once, without a 
 ```php
 #[File] public ?string $photo                                              // of the command: the id of a file that has come
 
-$this->uploads->type($new->photo);                                         // what it is by its content
+$this->copies->canBeOf($new->photo);                                       // whether it is a photo, by its content
 $this->uploads->keep($photo);                                              // it stays, if the transaction does
 $this->uploads->drop($photo);                                              // goes with the task
-return $this->files->give($request, $photo);                               // to show it: FileResponses
+return $this->files->give($request, $this->copies->of($photo, 400));       // to show it: a copy that fits into 400×400
 ```
+
+A copy is made when it is asked for first. The file itself is given to nobody: a phone may write into it where the photo was taken.
 
 `UploadsModule` in `app.php` takes them at `/files` into `UPLOADS_FOLDER`; how large they may be is said there: `new UploadsModule(new Limits(size: 10 * 1024 * 1024))`. What nobody has kept in a week `php console uploads:forget` removes.
 

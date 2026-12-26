@@ -15,13 +15,12 @@ use EugeneErg\Sync\Reading\Context;
 use EugeneErg\Sync\Reading\Denied;
 use EugeneErg\Sync\Reading\Page;
 use EugeneErg\Sync\Reading\Slice;
-use EugeneErg\Uploads\FileResponses;
-use EugeneErg\Uploads\Uploads;
+use EugeneErg\Uploads\SmallerCopies;
 
 /** What the front may see and do. */
 final readonly class TaskSync
 {
-    public function __construct(private Tasks $tasks, private Uploads $uploads) {}
+    public function __construct(private Tasks $tasks, private SmallerCopies $copies) {}
 
     /** The tasks of the user, the old ones first. */
     #[Read('tasks', TaskView::class)]
@@ -49,12 +48,12 @@ final readonly class TaskSync
     }
 
     /** Adds a task to the end of the list. */
-    #[Command('addTask', rejects: ['not_a_photo' => 'A browser does not show such a file.'])]
+    #[Command('addTask', rejects: ['not_a_photo' => 'It is no picture, or one of more than 50 megapixels.'])]
     public function add(NewTask $new, CommandContext $context): void
     {
-        // what the file is, its content tells: what is said of it is not to be believed
-        if ($new->photo !== null && !\in_array($this->uploads->type($new->photo), FileResponses::IMAGES, true)) {
-            throw new Rejected('not_a_photo', 'It is no picture that a browser shows.');
+        // its content tells what the file is: what is said of it is not to be believed
+        if ($new->photo !== null && !$this->copies->canBeOf($new->photo)) {
+            throw new Rejected('not_a_photo', 'It is no picture, or too large a one.');
         }
 
         $context->created($new->id, $this->tasks->add($context->account->id, $new->title, $new->photo));
