@@ -28,7 +28,7 @@ export interface Server {
     /**
      * Adds a task to the end of the list.
      * May be refused:
-     * - `not_a_photo`: A browser does not show such a file.
+     * - `not_a_photo`: It is no picture, or one of more than 50 megapixels.
      */
     addTask: {
       args: {

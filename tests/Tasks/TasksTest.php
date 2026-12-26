@@ -24,7 +24,7 @@ use Psr\Clock\ClockInterface;
  */
 final class TasksTest extends ApplicationCase
 {
-    private const string GIF = "GIF89a\x01\x00\x01\x00\x00\x00\x00;";
+    private const string GIF = "GIF89a\x01\0\x01\0\x80\0\0\0\0\0\xFF\xFF\xFF!\xF9\x04\x01\0\0\0\0,\0\0\0\0\x01\0\x01\0\0\x02\x01D\0;";
 
     public function testTheFrontAddsATaskAndFinishesIt(): void
     {
@@ -90,7 +90,7 @@ final class TasksTest extends ApplicationCase
         self::assertIsString($photo);
 
         $shown = $this->get($photo, 'anna');
-        self::assertSame([200, 'image/gif', self::GIF], [$shown->getStatusCode(), $shown->getHeaderLine('Content-Type'), (string) $shown->getBody()]);
+        self::assertSame([200, 'image/webp'], [$shown->getStatusCode(), $shown->getHeaderLine('Content-Type')]);
         self::assertSame([404, 401], [$this->get($photo, 'boris')->getStatusCode(), $this->get($photo)->getStatusCode()]);
 
         $front->run('finishTask', ['id' => $key]);
