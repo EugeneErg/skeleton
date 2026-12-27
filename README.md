@@ -7,7 +7,7 @@ composer create-project eugene-erg/skeleton shop
 cd shop
 docker compose up -d --wait     # PostgreSQL and Centrifugo; or name your own in .env
 php console migrate
-composer serve                  # http://127.0.0.1:8000/health answers 204
+composer serve                  # http://127.0.0.1:8000/health answers {"status":"ok"}
 ```
 
 PHP 8.3+ with `gd` and `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is the same for both.
@@ -17,7 +17,7 @@ PHP 8.3+ with `gd` and `pdo_pgsql`, or `pdo_mysql` for MySQL 8.0: the code is th
 | | |
 |---|---|
 | `app.php` | the list of the modules, the only place where the application is put together |
-| `src/Site` | what is of the whole site: how the input is checked, `/health` |
+| `src/Site` | what is of the whole site: how the input is checked |
 | `src/Live` | how those who look at the data learn that it has changed, see [below](#changes-at-once) |
 | `src/Tasks` | the example, see below |
 | `public/index.php`, `console` | the two entries; there is nothing to change in them |

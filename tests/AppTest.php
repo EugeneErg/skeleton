@@ -22,7 +22,7 @@ final class AppTest extends ApplicationCase
 
     public function testItIsAlive(): void
     {
-        self::assertSame(204, $this->statusOf('/health'));
+        self::assertSame(200, $this->statusOf('/health'));
         self::assertSame(404, $this->statusOf('/nothing'));
     }
 }
