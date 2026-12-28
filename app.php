@@ -8,6 +8,7 @@ use App\Tasks\TasksModule;
 use EugeneErg\Framework\App;
 use EugeneErg\Framework\Cors\CorsModule;
 use EugeneErg\Framework\Database\DatabaseModule;
+use EugeneErg\Framework\Health\HealthModule;
 use EugeneErg\Framework\Http\WebModule;
 use EugeneErg\Framework\Jobs\JobsModule;
 use EugeneErg\Framework\SignIn\SignInModule;
@@ -25,6 +26,7 @@ return new App(
     new SignInModule(),
     new SignInByCodeModule(),
     new UploadsModule(),
+    new HealthModule(),
     // your own
     new SiteModule(),
     new LiveModule(),
