@@ -11,5 +11,3 @@ parameters:
         - src
         - tests
     tmpDir: var/phpstan
-    featureToggles:
-        internalTag: true # tells when the code takes a class that a library does not promise
