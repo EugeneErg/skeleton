@@ -12,7 +12,7 @@
         "eugene-erg/assert-env": "^0.1",
         "eugene-erg/assert-http": "^0.9.2",
         "eugene-erg/assert-sync": "^0.1.4",
-        "eugene-erg/framework": "^0.20",
+        "eugene-erg/framework": "^0.22",
         "eugene-erg/jobs": "^0.2",
         "eugene-erg/migrations": "^0.3.3",
         "eugene-erg/router": "^0.3",
