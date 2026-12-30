@@ -26,7 +26,7 @@ final class TasksModule implements Module
         $module->uses(DatabaseModule::class, SignInModule::class, UploadsModule::class, WebModule::class);
         $module->bind(Tasks::class, TasksInDatabase::class);
         $module->sync(TaskSync::class);
-        $module->command(ForgetTasks::class);
+        $module->commands(ForgetTasks::class);
         $module->jobs(ForgetOldTasks::class);
         $module->migrations(CreateTasks::class, AddPhoto::class);
         $module->route('GET', '/photos/{photo}', ShowPhoto::class, SignedIn::class);
